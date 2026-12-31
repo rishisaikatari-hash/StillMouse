@@ -7,9 +7,9 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("StillMouse")]
 [assembly: AssemblyProduct("StillMouse")]
-[assembly: AssemblyDescription("Pause physical mouse movement and resume with a switch press.")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyDescription("Pause physical mouse and eViacam movement and resume with a switch press.")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace StillMouse
 {

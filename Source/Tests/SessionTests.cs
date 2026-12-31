@@ -12,15 +12,17 @@ namespace StillMouse
         private sealed class Fake : IMouseHook
         {
             internal bool Fail, Click, Hold, TracePassed, Disposed;
-            public bool Install(Func<int, int, int, int, bool> filter)
+            public bool Install(MouseFilter filter)
             {
                 if (Fail) return false;
                 if (Hold) TracePassed = filter(0, 0x201, 0, 0) && !filter(0, 0x200, 0, 0);
                 else if (Click)
                 {
                     // Run on the real worker, entirely in memory.
-                    TracePassed = filter(0, 0x200, 0, 0) && !filter(0, 0x201, 1, 0)
-                        && filter(0, 0x201, 0, 0) && !filter(0, 0x200, 0, 0)
+                    TracePassed = filter(0, 0x200, 0, 0) && !filter(0, 0x201, 1, 0, 69)
+                        && filter(0, 0x200, 1, 0, 69) && !filter(0, 0x200, 1, 0)
+                        && filter(0, 0x201, 0, 0) && !filter(0, 0x200, 1, 0, 69)
+                        && !filter(0, 0x200, 0, 0)
                         && filter(0, 0x202, 0, 0);
                 }
                 return true;
@@ -41,17 +43,19 @@ namespace StillMouse
             private readonly MouseHook native = new MouseHook();
             internal IntPtr Desktop;
             internal bool Decoded, Disposed;
-            public bool Install(Func<int, int, int, int, bool> unused)
+            public bool Install(MouseFilter unused)
             {
                 // Set the hook worker's desktop too, not just the window test thread.
                 if (Desktop == IntPtr.Zero || !SetThreadDesktop(Desktop)) return false;
                 int matches = 0;
-                if (!native.Install(delegate(int code, int msg, int flags, int data)
+                long tag = IntPtr.Size == 8 ? 0x100000045L : 69;
+                if (!native.Install(delegate(int code, int msg, int flags, int data, long extraInfo)
                 {
-                    if (code == 0 && msg == 0x20B && flags == 3 && data == (2 << 16)) matches++;
+                    if (code == 0 && msg == 0x20B && flags == 3 && data == (2 << 16) && extraInfo == tag) matches++;
                     return false;
                 })) return false;
-                var sample = new MouseData { x = -8, y = 93, mouseData = 2 << 16, flags = 3, time = 44 };
+                var sample = new MouseData { x = -8, y = 93, mouseData = 2 << 16, flags = 3,
+                                             time = 44, extra = new UIntPtr((ulong)tag) };
                 IntPtr memory = Marshal.AllocHGlobal(Marshal.SizeOf(sample));
                 try
                 {
@@ -115,7 +119,8 @@ namespace StillMouse
             var resumed = new MouseSession(true, click);
             resumed.Start();
             WaitFor(() => resumed.Finished, "resume guard");
-            Check(resumed.State == SessionState.Resumed && click.TracePassed && click.Disposed, "worker click trace");
+            Check(resumed.State == SessionState.Resumed && resumed.SawEviacamMove &&
+                  click.TracePassed && click.Disposed, "worker click trace");
 
             var idle = new Fake();
             var lost = new MouseSession(false, idle);

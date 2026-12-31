@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StillMouse | Using your LipSwitch</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f3f7f6;color:#11252e;margin:0;font:1.15rem/1.55 "Segoe UI",sans-serif}
+main{max-width:960px;margin:auto;padding:36px 24px 50px}
+header{display:flex;align-items:center;gap:16px}
+header img{width:58px;height:58px}
+h1,h2,h3,p{margin:0}
+h1{line-height:1.2;font-size:2.2rem;letter-spacing:-.04em}
+h2{font-size:1.4rem;line-height:1.3;letter-spacing:-.015em;margin:1.3em 0 .5em}
+h3{font-size:1.15rem;margin:0 0 .25em}
+p+p{margin-top:.6em}
+section{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+article{background:white;border:1px solid #d9e4e1;border-radius:18px;padding:20px}
+article img{display:block;width:100%;max-width:306px;height:auto;margin:0 auto 18px;border-radius:9px}
+article img.row{max-width:266px}
+article img.badge{max-width:164px}
+article p{font-size:1.05rem}
+.intro{margin-top:20px}
+.rescue{background:#fff0cc;border-radius:16px;padding:18px 22px;margin-top:22px}
+.rescue h2{margin:0 0 .3em}
+a{color:#075d53;text-underline-offset:3px}
+footer{margin-top:25px;padding-top:15px;border-top:1px solid #bbcfcb;font-size:.96rem;color:#37515a}
+@media(max-width:690px){section{grid-template-columns:1fr}main{padding:22px 14px}h1{font-size:1.9rem}}
+@media print{body{background:white;font-size:11pt}main{padding:0}article p,footer{font-size:10pt}section{grid-template-columns:1fr 1fr}article img{width:220px}article,.rescue{break-inside:avoid}}
+</style>
+<main>
+<header><img src="@@ICO@@" alt=""><div><h1>StillMouse</h1><p>One press to pause. One press to take back control.</p></div></header>
+<p class="intro">Open <strong>StillMouse</strong> on your Windows desktop. It starts compact every time, at the bottom right or your last saved position. Keep the GlassOuse on and use your normal LipSwitch click.</p>
+<h2>First time only</h2>
+<section>
+<article><img class="row" src="@@CompactFirst@@" alt="The compact green bar with Test pause.">
+<h3>1. Press Test pause</h3>
+<p>Try this before starting Skydive. Point at the green button, press and release the switch, then move your head. The pointer should stay still.</p></article>
+<article><img src="@@Trial@@" alt="The amber Mouse paused button shows seconds remaining.">
+<h3>2. Press the switch again</h3>
+<p>Press once before the countdown ends. No aiming needed. When the button says <strong>Pause mouse</strong>, the test has worked. If you do nothing, movement returns after 15 seconds.</p></article>
+</section>
+<h2>Whenever you use Skydive</h2>
+<section>
+<article><img class="row" src="@@Compact@@" alt="The compact green Pause mouse button and the four-arrow position control.">
+<h3>Pause head movement</h3>
+<p>Open Skydive first. When you’re ready to speak, press <strong>Pause mouse</strong>. The small amber panel stays up until you resume. You may still see Skydive move the pointer.</p></article>
+<article><img class="badge" src="@@CompactPaused@@" alt="The compact amber Mouse paused indicator says Click anywhere to resume.">
+<h3>Take back the mouse</h3>
+<p>Press your LipSwitch once, wherever the pointer is. That press only restores movement. Wait for green, then click normally. To end a Skydive task, select <strong>Stop</strong>. Mute its microphone to stop background listening.</p></article>
+</section>
+<h2>Move the bar</h2>
+<section>
+<article>
+<h3>Green bar</h3>
+<p>Point at the four arrows. Hold your LipSwitch, move your head to drag the bar and release it where you want it. A single tap on the arrows still opens the four corner choices.</p>
+</article>
+<article>
+<h3>Amber bar</h3>
+<p>Leave the LipSwitch alone while moving the bar. Ask Skydive to press <strong>Ctrl + Alt + Shift + Up Arrow</strong>. Use any arrow direction and repeat as needed.</p>
+<p>For an exact spot, try saying <strong>“Move the pointer to the empty space above the message without clicking, then press Control Alt Shift P.”</strong></p>
+</article>
+</section>
+<p class="intro">Both sizes stay inside the main screen’s work area. The bar remembers its position when you close StillMouse. The amber bar lets software clicks go through to the app underneath. A physical switch press still resumes movement.</p>
+<h2>Change the bar size</h2>
+<section>
+<article><img src="@@Ready@@" alt="Enlarged green bar with a minus button to make it compact.">
+<h3>With your LipSwitch</h3>
+<p>Press <strong>+</strong> to enlarge the bar or <strong>−</strong> to make it compact. Your choice stays in effect as you pause and resume. The next launch always starts compact.</p></article>
+<article><img src="@@Paused@@" alt="The enlarged amber bar says Mouse paused and Click anywhere to resume.">
+<h3>While paused</h3>
+<p>Use <strong>Ctrl + Alt + Shift + M</strong> to switch sizes without resuming. These shortcuts work during an ordinary pause when Windows makes them available. The first 15-second test keeps its full instructions.</p></article>
+</section>
+<div class="rescue"><h2>If you need control back</h2>
+<p>Try one more switch press if the device was asleep. A button on another physical mouse also works. You can reopen <strong>StillMouse</strong> to release the pause, or use <strong>Ctrl + Alt + U</strong> if Windows makes that shortcut available.</p>
+<p>If the button still says <strong>Test pause</strong> or <strong>Test again</strong>, try once more with your usual switch. If that keeps happening, StillMouse hasn’t detected a physical mouse click. It will keep the time limit in place.</p></div>
+<h2>Closing StillMouse</h2>
+<p>When the button is green, click <strong>×</strong> to close StillMouse. It stays closed until you open it again.</p>
+<footer>
+<p>StillMouse pauses movement and scrolling from all ordinary physical mice on this Windows desktop. Software-generated movement and clicks marked by Windows can still get through. Some applications read device input directly. If Skydive still pauses as you move, this setup may be detecting the device another way.</p>
+<p>StillMouse works locally. It saves only the bar’s position and whether the switch test succeeded. It does not use the microphone, save clicks, change Bluetooth settings or start at sign-in.</p>
+<p>For more help, see the <a href="https://glassouse.com/faq/">GlassOuse switch guide</a> and <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows">OpenAI’s Skydive guide</a>.</p>
+</footer>
+</main>
+</html>

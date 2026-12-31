@@ -7,6 +7,9 @@ namespace StillMouse
         internal const int TestDuration = 15000;
         internal const int Bounce = 220;
         internal const int MissingUp = 5000;
+        // wxutil/mousecontrol.cpp sets MOUSE_EXTRA_INFO on Windows SendInput.
+        // This is a convention, not a unique process or device ID.
+        const long EviacamExtraInfo = 69;
         readonly int start;
         readonly bool trial;
         int resumeAt;
@@ -16,6 +19,7 @@ namespace StillMouse
         internal bool ResumedByClick { get; private set; }
         internal bool Expired { get; private set; }
         internal bool Done { get; private set; }
+        internal volatile bool SawEviacamMove;
 
         internal PauseGate(int startTick, bool firstTest)
         {
@@ -55,12 +59,18 @@ namespace StillMouse
             buttons = 0;
         }
 
-        internal bool Block(int code, int message, int flags, int mouseData, int now)
+        internal bool Block(int code, int message, int flags, int mouseData, int now, long extraInfo = 0)
         {
             Tick(now);
-            // LLMHF_INJECTED / LLMHF_LOWER_IL_INJECTED. Software input passes
-            // even during a hardware press, and never counts as a release.
-            if (Done || code != 0 || (flags & 3) != 0) return false;
+            if (Done || code != 0) return false;
+            // Swallow only tagged WM_MOUSEMOVE among injected messages. Never
+            // let a software button event wake the mouse or prove the switch.
+            if ((flags & 3) != 0)
+            {
+                if (!Paused || message != 0x200 || extraInfo != EviacamExtraInfo) return false;
+                SawEviacamMove = true;
+                return true;
+            }
             int mask;
             bool down;
             switch (message)

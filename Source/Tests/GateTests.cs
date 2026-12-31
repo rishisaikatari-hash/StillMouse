@@ -35,9 +35,39 @@ namespace StillMouse
             Check(!gate.Block(0, down, 0, data, 503), button + " next press passes");
         }
 
+        private static void Eviacam()
+        {
+            var gate = new PauseGate(0, true);
+            Check(!gate.Block(0, LeftUp, 0, 0, 1), "initiating LipSwitch release passes");
+            Check(!gate.Block(-1, Move, 1, 0, 2, 69), "non-action eViacam move passes");
+            Check(!gate.Block(0, Move, 1, 0, 3, 0x100000045L), "full-width tag match required");
+            Check(!gate.Block(0, Move, 1, 0, 4, 68), "other software movement passes");
+            Check(!gate.Block(0, Move, 1, 69, 5), "mouseData cannot identify eViacam");
+            foreach (int message in new[] { LeftDown, LeftUp, RightDown, RightUp, Wheel, HWheel })
+                Check(!gate.Block(0, message, 1, 0, 6, 69), "tagged non-motion passes " + message);
+            Check(!gate.SawEviacamMove && gate.Paused && !gate.ResumedByClick, "no false detection or resume");
+            foreach (int flags in new[] { 1, 2, 3 })
+                Check(gate.Block(0, Move, flags, 0, 7, 69), "tagged movement blocked " + flags);
+            Check(gate.SawEviacamMove && gate.Paused, "detect motion during trial");
+            Check(gate.Block(0, LeftDown, 0, 0, 10, 69) && gate.ResumedByClick, "physical switch wins regardless of tag");
+            Check(!gate.Block(0, Move, 1, 0, 11, 69), "head movement resumes while switch held");
+            Check(!gate.Block(0, LeftUp, 1, 0, 12, 69), "software release cannot end switch hold");
+            Check(gate.Block(0, LeftUp, 0, 0, 13), "switch release consumed");
+            Check(!gate.Block(0, LeftDown, 0, 0, 250), "next ordinary click passes");
+
+            gate = new PauseGate(0, true);
+            Check(gate.Block(0, Move, 1, 0, 14999, 69), "last trial movement blocked");
+            Check(!gate.Block(0, Move, 1, 0, 15000, 69) && gate.Expired, "timeout restores head movement");
+            gate = new PauseGate(0, false);
+            Check(gate.Block(0, Move, 1, 0, 20000, 69), "ordinary pause holds past trial duration");
+            gate.Cancel();
+            Check(!gate.Block(0, Move, 1, 0, 20001, 69), "cancel restores head movement");
+        }
+
         public static int Run()
         {
             checks = 0;
+            Eviacam();
             var gate = new PauseGate(0, false);
             Check(gate.Paused && !gate.Done && !gate.ResumedByClick && !gate.Expired, "initial state");
             foreach (int message in new[] { Move, Wheel, HWheel })

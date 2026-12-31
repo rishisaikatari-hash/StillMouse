@@ -4,9 +4,11 @@ using System.Threading;
 
 namespace StillMouse
 {
+    internal delegate bool MouseFilter(int code, int message, int flags, int data, long extraInfo = 0);
+
     internal interface IMouseHook : IDisposable
     {
-        bool Install(Func<int, int, int, int, bool> filter);
+        bool Install(MouseFilter filter);
     }
 
     // Only present for a pause and the short release guard. There is no driver,
@@ -26,8 +28,8 @@ namespace StillMouse
 
         Procedure callback;
         IntPtr handle;
-        Func<int, int, int, int, bool> filter;
-        public bool Install(Func<int, int, int, int, bool> match)
+        MouseFilter filter;
+        public bool Install(MouseFilter match)
         {
             filter = match;
             callback = Dispatch;
@@ -39,10 +41,11 @@ namespace StillMouse
         internal bool ShouldBlock(int code, IntPtr message, IntPtr data)
         {
             if (code != 0 || data == IntPtr.Zero) return false;
-            // MSLLHOOKSTRUCT starts with two 32-bit coordinates, mouseData
-            // at byte 8, then flags at byte 12 on both 32 and 64-bit Windows.
+            // MSLLHOOKSTRUCT has five DWORDs followed by pointer-aligned
+            // dwExtraInfo. Compare the entire value even for a 32-bit sender.
             return filter(code, message.ToInt32(), Marshal.ReadInt32(data, 12),
-                          Marshal.ReadInt32(data, 8));
+                          Marshal.ReadInt32(data, 8),
+                          Marshal.ReadIntPtr(data, IntPtr.Size == 8 ? 24 : 20).ToInt64());
         }
 
         IntPtr Dispatch(int code, IntPtr message, IntPtr data)
@@ -105,6 +108,7 @@ namespace StillMouse
 
         internal SessionState State { get { return state; } }
         internal bool Finished { get { return finished; } }
+        internal bool SawEviacamMove { get { return gate != null && gate.SawEviacamMove; } }
         internal int Remaining
         {
             get
@@ -142,7 +146,7 @@ namespace StillMouse
             return true;
         }
 
-        bool Filter(int code, int message, int flags, int data)
+        bool Filter(int code, int message, int flags, int data, long extraInfo)
         {
             int now = Environment.TickCount;
             try
@@ -152,7 +156,7 @@ namespace StillMouse
                     gate.Cancel();
                     return false;
                 }
-                bool block = gate.Block(code, message, flags, data, now);
+                bool block = gate.Block(code, message, flags, data, now, extraInfo);
                 if (!gate.Paused) PublishResult();
                 return block;
             }

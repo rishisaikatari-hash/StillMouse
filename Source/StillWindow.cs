@@ -287,7 +287,10 @@ namespace StillMouse
 
         void Countdown()
         {
-            action.Caption("Mouse paused · " + remaining + "s", "Press LipSwitch now to resume");
+            bool detected = session != null && session.SawEviacamMove;
+            action.Caption("Mouse paused · " + remaining + "s", detected
+                ? "eViacam blocked. Press switch."
+                : "Press your switch to resume");
         }
 
         // Both paused sizes stay fully click-through. Only reserve positioning
@@ -373,9 +376,9 @@ namespace StillMouse
                 case SessionState.Paused:
                     if (active.Trial)
                     {
-                        int left = active.Remaining;
-                        if (view != View.Trial) { remaining = left; ShowView(View.Trial); }
-                        else if (remaining != left) { remaining = left; Countdown(); }
+                        remaining = active.Remaining;
+                        if (view != View.Trial) ShowView(View.Trial);
+                        else Countdown(); // Show detected eViacam motion immediately.
                     }
                     else if (view != View.Holding)
                     {

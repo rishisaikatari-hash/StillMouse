@@ -30,7 +30,8 @@ footer{margin-top:25px;padding-top:15px;border-top:1px solid #bbcfcb;font-size:.
 </style>
 <main>
 <header><img src="@@ICO@@" alt=""><div><h1>StillMouse</h1><p>One press to pause. One press to take back control.</p></div></header>
-<p class="intro">Open <strong>StillMouse</strong> on your Windows desktop. It starts compact every time, at the bottom right or your last saved position. Keep the GlassOuse on and use your normal LipSwitch click.</p>
+<p class="intro">Open <strong>StillMouse.exe</strong>. One button pauses GlassOuse and eViacam together. You can use either one or both. Keep your usual switch connected. The compact bar starts at the bottom right or your last saved position.</p>
+<p>If you use eViacam for movement and a switch for clicks, leave head tracking on and clear <strong>Enable dwell click</strong> under <strong>Configuration → Options → Click</strong>. StillMouse lets software clicks through.</p>
 <h2>First time only</h2>
 <section>
 <article><img class="row" src="@@CompactFirst@@" alt="The compact green bar with Test pause.">
@@ -38,7 +39,12 @@ footer{margin-top:25px;padding-top:15px;border-top:1px solid #bbcfcb;font-size:.
 <p>Try this before starting Skydive. Point at the green button, press and release the switch, then move your head. The pointer should stay still.</p></article>
 <article><img src="@@Trial@@" alt="The amber Mouse paused button shows seconds remaining.">
 <h3>2. Press the switch again</h3>
-<p>Press once before the countdown ends. No aiming needed. When the button says <strong>Pause mouse</strong>, the test has worked. If you do nothing, movement returns after 15 seconds.</p></article>
+<p>Press once before the countdown ends. No aiming needed. When the button says <strong>Pause mouse</strong>, the switch test has worked. If you do nothing, movement returns after 15 seconds.</p></article>
+<article><img src="@@Detected@@" alt="Amber countdown showing eViacam blocked. Press switch.">
+<h3>When using eViacam</h3>
+<p><strong>eViacam blocked</strong> confirms StillMouse caught a movement with eViacam’s marker. If you use GlassOuse alone you won’t see this message. The switch works in either case.</p></article>
+<article><h3>Already used StillMouse?</h3>
+<p>If the bar says <strong>Pause mouse</strong>, your earlier switch test still counts. Pause, check the pointer stays still when you move your head, then press your switch once to resume. No mode change is needed.</p></article>
 </section>
 <h2>Whenever you use Skydive</h2>
 <section>
@@ -77,7 +83,7 @@ footer{margin-top:25px;padding-top:15px;border-top:1px solid #bbcfcb;font-size:.
 <h2>Closing StillMouse</h2>
 <p>When the button is green, click <strong>×</strong> to close StillMouse. It stays closed until you open it again.</p>
 <footer>
-<p>StillMouse pauses movement and scrolling from all ordinary physical mice on this Windows desktop. Software-generated movement and clicks marked by Windows can still get through. Some applications read device input directly. If Skydive still pauses as you move, this setup may be detecting the device another way.</p>
+<p>StillMouse pauses eViacam movement. It also pauses movement and scrolling from ordinary physical mice on this Windows desktop. Other software can still move and click the pointer. Some applications read device input directly. If Skydive still pauses as you move, it may be detecting the device another way.</p>
 <p>StillMouse works locally. It saves only the bar’s position and whether the switch test succeeded. It does not use the microphone, save clicks, change Bluetooth settings or start at sign-in.</p>
 <p>For more help, see the <a href="https://glassouse.com/faq/">GlassOuse switch guide</a> and <a href="https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows">OpenAI’s Skydive guide</a>.</p>
 </footer>

@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $template = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'Guide.html.in'))
-foreach ($name in @('CompactFirst','Trial','Ready','Paused','Compact','CompactPaused','ICO')) {
+foreach ($name in @('CompactFirst','Trial','Detected','Ready','Paused','Compact','CompactPaused','ICO')) {
     $filename = if ($name -eq 'ICO') {'StillMouse.ico'} else {"$name.png"}
     $format = if ($name -eq 'ICO') {'x-icon'} else {'png'}
     $bytes = [IO.File]::ReadAllBytes((Join-Path $PSScriptRoot "Build\$filename"))

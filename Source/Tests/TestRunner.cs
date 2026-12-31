@@ -24,10 +24,10 @@ namespace StillMouse
         sealed class MockHook : IMouseHook
         {
             internal bool Fail, Resume;
-            internal volatile Func<int, int, int, int, bool> Filter;
+            internal volatile MouseFilter Filter;
             internal int Installs;
             internal volatile bool Disposed;
-            public bool Install(Func<int, int, int, int, bool> filter)
+            public bool Install(MouseFilter filter)
             {
                 Filter = filter;
                 ++Installs;
@@ -114,6 +114,7 @@ namespace StillMouse
                    action.AccessibleDescription == "Click anywhere to resume", "paused instructions");
             Assert(!f.Controls["BarSize"].Visible, "no misleading click target on the indicator");
             Assert(hook.Filter(0, 0x200, 0, 0), "physical movement still suppressed");
+            Assert(hook.Filter(0, 0x200, 1, 0, 69), "eViacam movement suppressed");
             foreach (int msg in new[] { 0x200, 0x201, 0x202, 0x20A, 0x20E })
                 Assert(!hook.Filter(0, msg, 1, 0), "injected input passes " + msg);
         }
@@ -168,6 +169,7 @@ namespace StillMouse
                 CheckPassive(f, next, i, anchor);
                 Assert(next.Filter(0, 0x201, 0, 0) && next.Filter(0, 0x202, 0, 0), "resume click eaten");
                 Assert(!next.Filter(0, 0x200, 0, 0), "physical movement restored");
+                Assert(!next.Filter(0, 0x200, 1, 0, 69), "eViacam movement restored");
                 Expect(f, View.Ready);
                 Assert(f.Bounds == (i % 2 == 0 ? row : normal), "chosen size survives resume");
                 Assert(!(bool)registered.GetValue(f), "shortcut removed after resume");
@@ -215,8 +217,21 @@ namespace StillMouse
                 Expect(f, View.Trial);
                 Assert(f.Size == original && action.Text.Contains("Mouse paused") &&
                        !size.Visible, "trial remains readable");
-                action.PerformClick();
+                Assert(next.Filter(0, 0x200, 1, 0, 69), "trial blocks eViacam");
+                var timer = Stopwatch.StartNew();
+                while (!action.AccessibleDescription.Contains("eViacam blocked") && timer.ElapsedMilliseconds < 1500)
+                {
+                    Application.DoEvents();
+                    Thread.Sleep(10);
+                }
+                Assert(action.AccessibleDescription.Contains("eViacam blocked") && !pref.Verified,
+                       "trial confirms head movement independently of switch");
+                Snapshot(f, "Detected");
+                Assert(next.Filter(0, 0x201, 0, 0) && next.Filter(0, 0x202, 0, 0),
+                       "switch resumes eViacam trial without clicking");
                 Expect(f, View.Ready);
+                Assert(pref.Verified && action.Text == "Pause mouse", "eViacam and switch pass trial");
+                pref.Verified = false; // Repeat setup with GlassOuse alone.
                 size.PerformClick();
                 place.PerformClick();
                 Expect(f, View.Choose);
@@ -231,6 +246,7 @@ namespace StillMouse
                 // A press must be sufficient even if it never releases over us.
                 SendMessageW(action.Handle, 0x201, new IntPtr(1), new IntPtr(10));
                 Expect(f, View.Trial);
+                Assert(!action.AccessibleDescription.Contains("eViacam blocked"), "fresh movement check each trial");
                 Snapshot(f, "Trial");
                 SendMessageW(action.Handle, 0x202, IntPtr.Zero, IntPtr.Zero);
                 Assert(f.Current == View.Trial && !pref.Verified, "activating up");
@@ -247,7 +263,7 @@ namespace StillMouse
                 next = new MockHook { Resume = true };
                 action.PerformClick();
                 Expect(f, View.Ready);
-                Assert(pref.Verified && action.AccessibleName == "Pause mouse", "test success");
+                Assert(pref.Verified && action.AccessibleName == "Pause mouse", "physical switch works without eViacam");
                 Snapshot(f, "Ready");
                 MoveChecks(f, pref, ref next);
                 SizeChecks(f, pref, ref next);
